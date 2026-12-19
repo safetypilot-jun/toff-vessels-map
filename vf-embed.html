@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232B7A9B'/%3E%3C/svg%3E" />
+  <title>VesselFinder 即時位置與 24 小時航跡</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #FAF7F2;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #2C3A42;
+    }
+    .msg-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 100%;
+      padding: 20px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .msg-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1F5E78;
+    }
+    .msg-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #5D6D76;
+      max-width: 300px;
+    }
+    .msg-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #2B7A9B;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <script type="text/javascript">
+    var _params = new URLSearchParams(window.location.search);
+    var _rawMmsi = _params.get("mmsi") || "";
+    var _validMmsi = /^\d{9}$/.test(_rawMmsi);
+    function _showFallback(title, desc, showExtLink) {
+      if (document.getElementById("vf-fallback")) return;
+      var box = document.createElement("div");
+      box.id = "vf-fallback";
+      box.className = "msg-box";
+      var h = document.createElement("p");
+      h.className = "msg-title";
+      h.textContent = title;
+      var p = document.createElement("p");
+      p.className = "msg-desc";
+      p.textContent = desc;
+      box.appendChild(h);
+      box.appendChild(p);
+      if (showExtLink && _validMmsi) {
+        var a = document.createElement("a");
+        a.className = "msg-link";
+        a.href = "https://www.vesselfinder.com/vessels/details/" + encodeURIComponent(_rawMmsi);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "直接前往 VesselFinder 查看 ↗";
+        box.appendChild(a);
+      }
+      document.body.appendChild(box);
+    }
+    if (_validMmsi) {
+      var width = "100%";
+      var height = "400";
+      var names = true;
+      var mmsi = _rawMmsi;
+      var show_track = true;
+    } else {
+      _showFallback("無法載入該船即時位置", "MMSI 格式不符，請回到漁船清單重新選擇。", false);
+    }
+  </script>
+  <script
+    type="text/javascript"
+    src="https://www.vesselfinder.com/aismap.js"
+    onerror="_showFallback('內嵌地圖暫時無法顯示', '目前網路環境或瀏覽器擋下了 VesselFinder 內嵌腳本，請點下方按鈕直接前往 VesselFinder 官方頁面查看即時船位與 24 小時航跡。', true)"
+  ></script>
+  <script type="text/javascript">
+    if (!_validMmsi) {
+      var _frames = document.querySelectorAll("iframe");
+      for (var _i = 0; _i < _frames.length; _i++) _frames[_i].remove();
+    } else {
+      window.setTimeout(function () {
+        if (!document.querySelector("iframe")) {
+          _showFallback(
+            "內嵌地圖暫時無法顯示",
+            "目前網路環境或瀏覽器擋下了 VesselFinder 內嵌腳本，請點下方按鈕直接前往 VesselFinder 官方頁面查看即時船位與 24 小時航跡。",
+            true
+          );
+        }
+      }, 2500);
+    }
+  </script>
+</body>
+</html>

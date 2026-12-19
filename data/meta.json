@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-19T19:07:40+08:00",
+  "vesselCount": 168,
+  "outletCount": 2011,
+  "fleetCount": 16,
+  "vf404Count": 7,
+  "matchMode": "strict",
+  "speciesAliases": {
+    "帶魚": [
+      "白帶魚"
+    ]
+  },
+  "speciesAliasesEnabled": false,
+  "stats": {
+    "matchedVessels": 136,
+    "unmatchedVessels": 32,
+    "jinjili6Outlets": 1997
+  },
+  "sources": {
+    "vessels": "海洋之心永續標章友善漁船名單（heart.toff.org.tw）＋公開 AIS 查證紀錄",
+    "outlets": "https://heart.toff.org.tw/page.php?menu_id=5"
+  }
+}

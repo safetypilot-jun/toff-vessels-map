@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%23E8F4F8' stroke='%232B7A9B' stroke-width='2'/%3E%3Cpath d='M8 20h20l-2.5 5h-15z' fill='%232B7A9B'/%3E%3Cpath d='M18 10l5 2-5 2z' fill='%23E8744F'/%3E%3C/svg%3E" />
+  <title>海洋之心友善漁船｜航跡與愛海店家查詢</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="top-bar" role="banner">
+      <div class="brand-row">
+        <div class="brand-title">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="17" fill="#E8F4F8" stroke="#2B7A9B" stroke-width="1.5"/>
+              <path d="M12 19V14.5C12 13.7 12.7 13 13.5 13H21.5C22.3 13 23 13.7 23 14.5V19" fill="#FFFDF9" stroke="#2B7A9B" stroke-width="1.6" stroke-linejoin="round"/>
+              <rect x="15.5" y="14.8" width="4" height="2.6" rx="1" fill="#8CC5DB"/>
+              <path d="M18 13V9.5" stroke="#E8744F" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M18 9.8L22.5 11.2L18 12.6V9.8Z" fill="#E8744F"/>
+              <path d="M7.5 19.5H28.5L26.2 24.2C25.8 25 25 25.5 24.1 25.5H11.9C11 25.5 10.2 25 9.8 24.2L7.5 19.5Z" fill="#2B7A9B"/>
+              <path d="M7 27.2C9.2 26 11.3 28.4 13.5 27.2C15.7 26 17.8 28.4 20 27.2C22.2 26 24.3 28.4 26.5 27.2C27.5 26.6 28.3 26.8 29 27.2" stroke="#5AA7C4" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1>海洋之心友善漁船</h1>
+            <p id="header-subtitle" class="brand-sub">載入中…</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-info" class="icon-pill-btn" type="button" aria-label="資料來源與免責聲明">
+            <span aria-hidden="true">ⓘ</span>
+            <span>說明</span>
+          </button>
+          <button id="btn-toggle-view" class="view-toggle-btn" type="button" aria-pressed="false">
+            清單
+          </button>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
+              <circle cx="9" cy="9" r="6" stroke="#5D6D76" stroke-width="1.8"/>
+              <path d="M13.6 13.6L17.5 17.5" stroke="#5D6D76" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <input
+            id="search-input"
+            type="search"
+            inputmode="search"
+            placeholder="搜船名、魚種或船隊（如：金吉利、鯖魚、新竹）"
+            aria-label="搜尋漁船、魚種或船隊"
+            autocomplete="off"
+          />
+          <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="清除搜尋">✕</button>
+        </div>
+        <div id="search-status" class="search-status hidden" aria-live="polite"></div>
+      </div>
+    </header>
+
+    <main id="map-view" class="map-view" aria-label="台灣周邊友善漁船海域地圖">
+      <div id="map" class="map-canvas"></div>
+
+      <div id="map-fallback" class="map-fallback hidden" role="status">
+        <div class="fallback-card">
+          <h2>地圖載入較慢或暫時無法連線</h2>
+          <p>別擔心，您仍可直接透過清單瀏覽全部 168 艘海洋之心友善漁船、認證魚種與愛海店家。</p>
+          <button id="btn-fallback-list" class="primary-btn" type="button">切換到漁船清單</button>
+        </div>
+      </div>
+
+      <div class="map-floating-footer">
+        <div class="schematic-badge" role="note">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span>作業海域示意點，非即時船位</span>
+        </div>
+      </div>
+    </main>
+
+    <section id="list-view" class="list-view hidden" aria-label="友善漁船清單">
+      <div class="list-toolbar">
+        <div class="filter-pills" role="tablist" aria-label="店家對應篩選">
+          <button class="filter-pill active" data-filter="all" type="button" role="tab" aria-selected="true">全部 <span id="cnt-all">168</span></button>
+          <button class="filter-pill" data-filter="matched" type="button" role="tab" aria-selected="false">有愛海店家 <span id="cnt-matched">136</span></button>
+          <button class="filter-pill" data-filter="unmatched" type="button" role="tab" aria-selected="false">目前無店家 <span id="cnt-unmatched">32</span></button>
+        </div>
+      </div>
+      <div id="vessel-list" class="vessel-list" role="list"></div>
+    </section>
+
+    <div id="sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
+
+    <aside id="bottom-sheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-header">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header-row">
+          <button id="btn-sheet-back" class="sheet-back-btn hidden" type="button">← 返回船隊</button>
+          <h2 id="sheet-title" class="sr-only">漁船資訊</h2>
+          <button id="btn-sheet-close" class="sheet-close-btn" type="button" aria-label="關閉視窗">✕</button>
+        </div>
+      </div>
+      <div id="sheet-body" class="sheet-body"></div>
+    </aside>
+
+    <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="info-modal-title">資料來源與免責聲明</h2>
+          <button id="btn-info-close" class="sheet-close-btn" type="button" aria-label="關閉說明">✕</button>
+        </div>
+        <div id="info-modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
